@@ -2,11 +2,15 @@ const K='kd1',LV={1:'A2.2',2:'B1',3:'B1+/B2'},I=[0,1,2,4,8,16],DAY=864e5;
 const CN=/^(weil|obwohl|dass|trotzdem|während|falls|wenn|als|ob|damit|bevor)$/;
 const SUB=/^(weil|obwohl|dass|während|falls|wenn|als|ob|damit|bevor|wie)$/;
 const PR={mit:'Dativ',nach:'Dativ',von:'Dativ',bei:'Dativ',aus:'Dativ',seit:'Dativ',für:'Akk',durch:'Akk',ohne:'Akk',gegen:'Akk',um:'Akk'};
-let S={xp:0,streak:0,last:'',done:{},words:[],lv:{1:1,2:1,3:1},rate:1},cur=null,cw=null;
+let S={xp:0,streak:0,last:'',done:{},words:[],lv:{1:1,2:1,3:1},rate:1,goal:3,lf:0},cur=null,cw=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),cl=w=>w.toLowerCase().replace(/[^a-zäöüß]/g,'');
 const col=s=>s.replace(/^(der|die|das)\b/,'<span class="$1">$1</span>');
+const td=(o=0)=>{const x=new Date(Date.now()-o);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const gn=()=>{const d=td();if(!S.today||S.today.d!==d)S.today={d,n:0};return S.today};
+function gUpd(){const t=gn();$('#goal i').style.width=Math.min(100,t.n/S.goal*100)+'%';document.querySelectorAll('.gl').forEach(x=>x.textContent='hoy '+t.n+'/'+S.goal)}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,2600)}
 
 const BK='<button class="ok" data-a="lb">Volver a las leídas</button>';
 function rst(b){b.dataset.st='';b.textContent='🔊'}
@@ -29,14 +33,14 @@ function tok(s){
 }
 
 function card(c,rv){
-  if(c.g)return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">Grammar Snack</span></div><h2>${c.title}</h2><p class="rule">${c.rule}</p>${c.q.map((q,i)=>`<div class="q"><p>${q.q}</p>${q.o.map((o,j)=>`<button class="op" data-a="q" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`).join('')}${rv?BK:'<button class="ok" data-a="ok">Continuar</button>'}</section>`;
-  return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">${LV[c.lv]}</span><button data-a="xr">Rayos X</button><button data-a="rate">${S.rate}x</button><button data-a="all">🔊</button></div><h2>${c.title}</h2><p class="txt">${c.t.map((s,i)=>`<span class="s" data-i="${i}">${tok(s)}</span>`).join(' ')}</p>${rv?BK:'<button class="ok" data-a="ok">Entendido al 100%</button>'}</section>`;
+  if(c.g)return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">Grammar Snack · <span class="gl"></span></span></div><h2>${c.title}</h2><p class="rule">${c.rule}</p>${c.q.map((q,i)=>`<div class="q"><p>${q.q}</p>${q.o.map((o,j)=>`<button class="op" data-a="q" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`).join('')}${rv?BK:'<button class="ok" data-a="ok">Continuar</button>'}</section>`;
+  return `<section class="card${S.lf?' lf':''}" data-id="${c.id}"><div class="bar"><span class="tag">${LV[c.lv]} · <span class="gl"></span></span><button data-a="lf" class="${S.lf?'on':''}">Oído</button><button data-a="xr">Rayos X</button><button data-a="rate">${S.rate}x</button><button data-a="all">🔊</button></div><h2>${c.title}</h2><div class="rv"><p class="m">Escucha primero (pulsa 🔊) y luego muestra el texto.</p><button data-a="rv">Mostrar texto</button></div><p class="txt">${c.t.map((s,i)=>`<span class="s" data-i="${i}">${tok(s)}</span>`).join(' ')}</p>${rv?BK:'<button class="ok" data-a="ok">Entendido al 100%</button>'}</section>`;
 }
 
 function feed(){
   const it=CARDS.filter(c=>!S.done[c.id]&&(c.g||S.lv[c.lv]));
   $('#v-feed').innerHTML=it.length?it.map(card).join(''):`<section class="card"><h2>Todo al día</h2><p class="m">Repasa tu vocabulario, activa más niveles en Progreso o vuelve a empezar.</p><button data-a="rs">Repetir todas las tarjetas</button></section>`;
-  $('#v-feed').scrollTop=0;
+  $('#v-feed').scrollTop=0;gUpd();
 }
 
 function showSheet(){
@@ -69,6 +73,7 @@ function prog(){
   $('#v-prog').innerHTML=`<div class="pad"><h2>Progreso</h2>
   <p>${S.xp} XP · racha ${S.streak} día${S.streak==1?'':'s'} · ${S.words.filter(w=>w.box>=4).length} palabras dominadas</p>
   <h3>Niveles activos</h3>${[1,2,3].map(l=>`<label><input type="checkbox" data-l="${l}" ${S.lv[l]?'checked':''}> ${LV[l]} — ${rd.filter(c=>c.lv==l&&S.done[c.id]).length}/${rd.filter(c=>c.lv==l).length} leídas</label>`).join('')}
+  <h3>Meta diaria</h3><div>hoy ${gn().n}/${S.goal} tarjetas · <button data-a="g-">−</button> <button data-a="g+">+</button></div>
   <h3>Mapa gramatical</h3><ul>${MAP.map(m=>`<li>${LV[m.lv]} · ${m.t} ${m.ids.every(i=>S.done[i])?'✓':''}</li>`).join('')}</ul>
   <h3>Copia de seguridad</h3><div><button data-a="ex">Exportar JSON</button> <button data-a="im">Importar</button></div><input type="file" id="imp" accept=".json" hidden></div>`;
 }
@@ -87,7 +92,7 @@ function go(v){
 }
 
 function bump(){
-  const d=new Date().toISOString().slice(0,10),y=new Date(Date.now()-DAY).toISOString().slice(0,10);
+  const d=td(),y=td(DAY);
   if(S.last!==d){S.streak=S.last===y?S.streak+1:1;S.last=d}
 }
 
@@ -120,13 +125,17 @@ document.addEventListener('click',e=>{
       cd.dataset.sc=(+cd.dataset.sc||0)+(r?1:0);break}
     case 'ok':{
       const id=cd.dataset.id,c=CARDS.find(x=>x.id==id);
-      if(!S.done[id]){S.done[id]=1;S.xp+=c.g?5+5*(+cd.dataset.sc||0):10;bump();save()}
+      if(!S.done[id]){S.done[id]=1;S.xp+=c.g?5+5*(+cd.dataset.sc||0):10;bump();const t=gn();t.n++;save();gUpd();if(t.n==S.goal)toast('¡Meta del día cumplida! 🎉')}
       if(window.speechSynthesis)speechSynthesis.cancel();
       const nx=cd.nextElementSibling;
       if(nx){nx.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const v=$('#v-feed'),h=cd.offsetHeight;v.style.scrollSnapType='none';cd.remove();v.scrollTop-=h;requestAnimationFrame(()=>v.style.scrollSnapType='')},600)}else feed();break}
-    case 'rd':$('#v-lib').innerHTML=card(CARDS.find(x=>x.id==b.dataset.id),1);break;
+    case 'rd':$('#v-lib').innerHTML=card(CARDS.find(x=>x.id==b.dataset.id),1);gUpd();break;
     case 'lb':lib();break;
     case 'un':delete S.done[b.dataset.id];save();lib();break;
+    case 'lf':S.lf=S.lf?0:1;save();document.querySelectorAll('.card .txt').forEach(x=>x.closest('.card').classList.toggle('lf',!!S.lf));document.querySelectorAll('[data-a=lf]').forEach(x=>x.classList.toggle('on',!!S.lf));break;
+    case 'rv':cd.classList.remove('lf');break;
+    case 'g+':S.goal=Math.min(10,S.goal+1);save();prog();gUpd();break;
+    case 'g-':S.goal=Math.max(1,S.goal-1);save();prog();gUpd();break;
     case 'rs':S.done={};save();feed();break;
     case 'ck':{
       const ok=cl($('#ans').value)==cw.c;
