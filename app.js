@@ -8,7 +8,9 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),cl=w=>w.toLowerCase().replace(/[^a-zäöüß]/g,'');
 const col=s=>s.replace(/^(der|die|das)\b/,'<span class="$1">$1</span>');
 
-function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=S.rate;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}
+const BK='<button class="ok" data-a="lb">Volver a las leídas</button>';
+function rst(b){b.dataset.st='';b.textContent='🔊'}
+function speak(t,b){if(!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=S.rate;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;if(b){b.dataset.st='play';b.textContent='⏸';u.onend=u.onerror=()=>rst(b)}speechSynthesis.speak(u)}
 
 function tok(s){
   const p=s.split(/(\s+)/),ws=[];
@@ -26,9 +28,9 @@ function tok(s){
     return `<span class="w${w.cn?' cn':''}${w.vf?' vf':''}${PR[w.c]?' pp':''}" data-c="${w.c}" data-p="${PR[w.c]||''}">${t}</span>`}).join('');
 }
 
-function card(c){
-  if(c.g)return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">Grammar Snack</span></div><h2>${c.title}</h2><p class="rule">${c.rule}</p>${c.q.map((q,i)=>`<div class="q"><p>${q.q}</p>${q.o.map((o,j)=>`<button class="op" data-a="q" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`).join('')}<button class="ok" data-a="ok">Continuar</button></section>`;
-  return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">${LV[c.lv]}</span><button data-a="xr">Rayos X</button><button data-a="rate">${S.rate}x</button><button data-a="all">🔊</button></div><h2>${c.title}</h2><p class="txt">${c.t.map((s,i)=>`<span class="s" data-i="${i}">${tok(s)}</span>`).join(' ')}</p><button class="ok" data-a="ok">Entendido al 100%</button></section>`;
+function card(c,rv){
+  if(c.g)return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">Grammar Snack</span></div><h2>${c.title}</h2><p class="rule">${c.rule}</p>${c.q.map((q,i)=>`<div class="q"><p>${q.q}</p>${q.o.map((o,j)=>`<button class="op" data-a="q" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`).join('')}${rv?BK:'<button class="ok" data-a="ok">Continuar</button>'}</section>`;
+  return `<section class="card" data-id="${c.id}"><div class="bar"><span class="tag">${LV[c.lv]}</span><button data-a="xr">Rayos X</button><button data-a="rate">${S.rate}x</button><button data-a="all">🔊</button></div><h2>${c.title}</h2><p class="txt">${c.t.map((s,i)=>`<span class="s" data-i="${i}">${tok(s)}</span>`).join(' ')}</p>${rv?BK:'<button class="ok" data-a="ok">Entendido al 100%</button>'}</section>`;
 }
 
 function feed(){
@@ -71,11 +73,17 @@ function prog(){
   <h3>Copia de seguridad</h3><div><button data-a="ex">Exportar JSON</button> <button data-a="im">Importar</button></div><input type="file" id="imp" accept=".json" hidden></div>`;
 }
 
+function lib(){
+  const d=CARDS.filter(c=>S.done[c.id]);
+  $('#v-lib').innerHTML=`<div class="pad"><h2>Leídas</h2><p class="m">${d.length} completada${d.length==1?'':'s'}</p>${d.length?d.map(c=>`<div class="row"><div><b>${c.title}</b><div class="m">${c.g?'Grammar Snack':LV[c.lv]}</div></div><button data-a="rd" data-id="${c.id}">Releer</button><button data-a="un" data-id="${c.id}">Al feed</button></div>`).join(''):'<p>Aquí aparecerán las tarjetas que marques como «Entendido al 100%».</p>'}</div>`;
+}
+
 function go(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
   $('#sheet').hidden=true;
-  ({feed,vocab,prog})[v]();
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  ({feed,vocab,prog,lib})[v]();
 }
 
 function bump(){
@@ -97,7 +105,10 @@ document.addEventListener('click',e=>{
   switch(b.dataset.a){
     case 'xr':cd.classList.toggle('x');b.classList.toggle('on');break;
     case 'rate':S.rate=S.rate==1?.75:1;document.querySelectorAll('[data-a=rate]').forEach(x=>x.textContent=S.rate+'x');save();break;
-    case 'all':speak(CARDS.find(x=>x.id==cd.dataset.id).t.join(' '));break;
+    case 'all':{const st=b.dataset.st;
+      if(st=='play'){speechSynthesis.pause();b.dataset.st='pause';b.textContent='▶'}
+      else if(st=='pause'){speechSynthesis.resume();b.dataset.st='play';b.textContent='⏸'}
+      else speak(CARDS.find(x=>x.id==cd.dataset.id).t.join(' '),b);break}
     case 'sw':speak(cur.raw);break;
     case 'cs':$('#sheet').hidden=true;break;
     case 'sv':S.words.push({c:cur.c,w:cur.raw,es:cur.es,s:cur.s,box:0,due:0});save();showSheet();break;
@@ -110,8 +121,12 @@ document.addEventListener('click',e=>{
     case 'ok':{
       const id=cd.dataset.id,c=CARDS.find(x=>x.id==id);
       if(!S.done[id]){S.done[id]=1;S.xp+=c.g?5+5*(+cd.dataset.sc||0):10;bump();save()}
+      if(window.speechSynthesis)speechSynthesis.cancel();
       const nx=cd.nextElementSibling;
-      if(nx)nx.scrollIntoView({behavior:'smooth'});else feed();break}
+      if(nx){nx.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const v=$('#v-feed'),h=cd.offsetHeight;v.style.scrollSnapType='none';cd.remove();v.scrollTop-=h;requestAnimationFrame(()=>v.style.scrollSnapType='')},600)}else feed();break}
+    case 'rd':$('#v-lib').innerHTML=card(CARDS.find(x=>x.id==b.dataset.id),1);break;
+    case 'lb':lib();break;
+    case 'un':delete S.done[b.dataset.id];save();lib();break;
     case 'rs':S.done={};save();feed();break;
     case 'ck':{
       const ok=cl($('#ans').value)==cw.c;
