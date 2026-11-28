@@ -9,7 +9,7 @@ button:active{background:#222}
 .card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:18px 22px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
-.bar{display:flex;gap:8px;align-items:center}
+.bar{display:flex;gap:8px;row-gap:6px;flex-wrap:wrap;align-items:center}
 .bar .tag{margin-right:auto;color:var(--mut);font-size:14px}
 .bar button{padding:5px 11px;font-size:14px}
 .bar button.on{background:var(--ac);color:#000;border-color:var(--ac)}
