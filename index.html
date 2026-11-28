@@ -16,5 +16,6 @@
 <main id="v-lib" class="view"></main>
 <div id="sheet" hidden></div>
 <nav><button data-v="feed" class="on">Feed</button><button data-v="vocab">Vocabulario</button><button data-v="prog">Progreso</button><button data-v="lib">Leídas</button></nav>
+<script>addEventListener('error',function(e){var t=e.target||{},r=t.tagName==='SCRIPT'||t.tagName==='LINK';if(t!==window&&!r||document.getElementById('fx'))return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000;color:#fff;padding:24px;font:16px system-ui;overflow:auto';d.innerHTML='<h3>Algo falló al cargar</h3><p style="color:#aaa;margin:10px 0">'+(e.message||'No se pudo cargar '+(t.src||t.href))+'</p><button id="fx" style="padding:12px 16px;font:inherit">Actualizar app</button> <p style="color:#aaa;margin-top:10px">Tu progreso no se borra.</p>';document.body.appendChild(d);document.getElementById('fx').onclick=function(){Promise.resolve(navigator.serviceWorker?navigator.serviceWorker.getRegistrations():[]).then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){return caches.keys()}).then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){location.reload()})}},true);</script>
 <script src="data.js"></script><script src="app.js"></script>
 </body></html>
