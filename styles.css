@@ -5,7 +5,7 @@ button{font:inherit;color:inherit;background:#161616;border:1px solid var(--ln);
 button:active{background:#222}
 .view{display:none;position:fixed;inset:0 0 var(--nav) 0;overflow-y:auto}
 .view.on{display:block}
-#v-feed{scroll-snap-type:y mandatory}
+#v-feed{scroll-snap-type:y mandatory;overflow-anchor:none}
 .card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:18px 22px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
@@ -34,5 +34,6 @@ h2{font:600 24px/1.25 Georgia,serif}
 input[type=text]{background:#111;color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:18px}
 li{margin-left:18px}
 nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:flex;background:#000;border-top:1px solid var(--ln);z-index:6}
-nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut)}
+nav button{font-size:14px;padding:0 4px;flex:1;border:0;border-radius:0;background:none;color:var(--mut)}
 nav button.on{color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ln);padding:10px 0}.row>div{margin-right:auto}
