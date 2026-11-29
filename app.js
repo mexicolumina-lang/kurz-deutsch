@@ -115,7 +115,7 @@ function vocab(){
       if(m=='op'){if(!ot.length)m='es';else OPTS=shuf([{t:cw.es,ok:1},...shuf(ot).slice(0,3).map(x=>({t:x.es}))])}
       VM=m;auto=m=='dc';h+=exo(cw,m);
     }
-    h+='<h3>Mazo</h3><ul>'+S.words.map((w,i)=>`<li>${w.w} — ${w.es||'sin traducción'} <span class="m">(nivel ${w.box||0}/5)</span><button data-a="dw" data-i="${i}">✕</button></li>`).join('')+'</ul>';
+    h+=`<button data-a="dk">${S.dk?'Ocultar mazo':'Mostrar mazo'}</button><div id="deck"${S.dk?'':' hidden'}><ul>`+S.words.map((w,i)=>`<li>${w.w} — ${w.es||'sin traducción'} <span class="m">(nivel ${w.box||0}/5)</span><button data-a="dw" data-i="${i}">✕</button></li>`).join('')+'</ul></div>';
   }
   $('#v-vocab').innerHTML=h+'</div>';
   if(auto)setTimeout(()=>speak(cw.w),200);
@@ -196,6 +196,7 @@ document.addEventListener('click',e=>{
     case 'nx':vocab();break;
     case 'vm':S.vm=b.dataset.k;save();vocab();break;
     case 'pr':PRAC=true;vocab();break;
+    case 'dk':S.dk=!S.dk;save();$('#deck').hidden=!S.dk;b.textContent=S.dk?'Ocultar mazo':'Mostrar mazo';break;
     case 'dw':S.words.splice(+b.dataset.i,1);save();vocab();break;
     case 'ex':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kurz-deutsch-progreso.json';a.click();break}
     case 'im':$('#imp').click();break;
