@@ -1,6 +1,6 @@
 const K='kd1',LV={1:'A2.2',2:'B1',3:'B1+/B2'},I=[0,1,2,4,8,16],DAY=864e5;
-const CN=/^(weil|obwohl|dass|trotzdem|während|falls|wenn|als|ob|damit|bevor)$/;
-const SUB=/^(weil|obwohl|dass|während|falls|wenn|als|ob|damit|bevor|wie)$/;
+const CN=/^(weil|obwohl|dass|trotzdem|während|falls|wenn|als|ob|bevor|indem|solange|sobald)$/;
+const SUB=/^(weil|obwohl|dass|während|falls|wenn|als|ob|bevor|indem|solange|sobald)$/;
 const PR={mit:'Dativ',nach:'Dativ',von:'Dativ',bei:'Dativ',aus:'Dativ',seit:'Dativ',für:'Akk',durch:'Akk',ohne:'Akk',gegen:'Akk',um:'Akk'};
 let S={xp:0,streak:0,last:'',done:{},words:[],lv:{1:1,2:1,3:1},rate:1,goal:3,lf:0},cur=null,cw=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
@@ -30,15 +30,23 @@ function startA(cd){if(!window.speechSynthesis)return;stopA();A.id=cd.dataset.id
 function resumeA(){A.st='play';ui();setTimeout(playA,80)}
 function speak(t){if(!window.speechSynthesis)return;if(A.st=='play')pauseA();speechSynthesis.cancel();speechSynthesis.speak(say(t))}
 
+(function(){
+  const P={r19:{ein:"art|un, una|al final de «Ruhe kehrt … ein» es el prefijo separable de einkehren"},
+    r20:{zu:"adv / prep|demasiado (zu viel) · para / de + Infinitiv (zu üben)",sprechen:"n|das Sprechen|—|hablar, expresión oral"}};
+  CARDS.forEach(c=>{if(P[c.id]&&c.d)Object.assign(c.d,P[c.id])});
+  CARDS.sort((a,b)=>a.lv-b.lv);
+  MAP.forEach(m=>m.ids=m.ids.filter(i=>CARDS.some(c=>c.id==i)));
+})();
+
 function tok(s){
-  const p=s.split(/(\s+)/),ws=[];
+  const p=s.split(/(\s+)/),ws=[],q=/\?\s*$/.test(s);
   p.forEach((t,i)=>{const c=cl(t);if(c)ws.push({i,c})});
   let st=0;
   ws.forEach((w,j)=>{
-    const t=p[w.i];w.cn=CN.test(w.c);
+    const t=p[w.i];
     if(/[,.!?;]$/.test(t)||j==ws.length-1){
       let f=ws[st];if(f&&f.c=='auch')f=ws[st+1];
-      if(f&&SUB.test(f.c))w.vf=1;st=j+1;
+      if(f&&CN.test(f.c))f.cn=1;if(f&&(SUB.test(f.c)||(f.c=='wie'&&!q)))w.vf=1;st=j+1;
     }
   });
   const m={};ws.forEach(w=>m[w.i]=w);
@@ -64,7 +72,7 @@ function showSheet(){
     else if(e[0]=='v'){es=e[3];g=`verbo · ${e[1]} → <b>${e[2]}</b>${e[4]?' · '+e[4]:''}`}
     else{es=e[1];g=e[0]+(e[2]?' · '+e[2]:'')}
   }
-  cur.es=e?es:'';
+  cur.es=e?es:'';cur.l=e&&(e[0]=='n'||e[0]=='v')?e[1]:'';
   const sv=S.words.some(x=>x.c==cur.c&&x.s==cur.s),sh=$('#sheet');
   sh.hidden=false;
   sh.innerHTML=`<div class="hd"><b>${cur.raw}</b><button data-a="sw">🔊</button><button data-a="cs">✕</button></div><div class="es">${es}</div><div class="gr">${g}</div><button data-a="sv"${sv?' disabled':''}>${sv?'Guardada ✓':'Guardar palabra'}</button>`;
@@ -72,14 +80,45 @@ function showSheet(){
 
 function blank(w){return w.s.split(/(\s+)/).map(t=>cl(t)==w.c?t.replace(/[A-Za-zäöüÄÖÜß]+/,'_____'):t).join('')}
 
+let VM='cz',PRAC=false,OPTS=[],hint=0,vst=0;
+const MODES={mix:'Mixto',cz:'Frase',es:'ES→DE',op:'Opciones',dc:'Dictado'};
+const norm=s=>cl((s||'').replace(/^(der|die|das|sich)\s+/i,''));
+const okAns=(w,a)=>{const f=[w.c,cl(w.l||''),norm(w.l)].filter(Boolean);return [cl(a),norm(a)].some(x=>x&&f.includes(x))};
+const tgt=(w,m)=>m=='es'&&w.l?w.l.replace(/^(der|die|das|sich)\s+/i,''):w.w;
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function grade(w,ok){w.box=ok?Math.min(5,(w.box||0)+1):0;w.due=ok?Date.now()+I[w.box]*DAY:0;save()}
+function fin(ok){
+  vst=1;grade(cw,ok);
+  const a=(cw.l||cw.w)+(cw.l&&cl(cw.l)!=cw.c?' · en el texto: '+cw.w:'');
+  $('#res').innerHTML=(ok?'✓ Correcto · ':'Era: ')+'<b>'+a+'</b> <button data-a="nx">Siguiente</button>';
+  speak(ok?cw.s:cw.w);
+}
+function exo(w,m){
+  const inp='<input type="text" id="ans" autocomplete="off" autocapitalize="off" placeholder="Tu respuesta"><div class="chips"><button data-a="ck">Comprobar</button><button data-a="hn">Pista</button><button data-a="rv2">Revelar</button></div><p id="hint" class="m"></p><p id="res"></p>';
+  if(m=='es')return `<p class="m">Traduce al alemán</p><p class="cz"><b>${w.es}</b></p>${inp}`;
+  if(m=='dc')return `<p class="m">Escucha y escribe la palabra</p><button data-a="sp">🔊 Escuchar</button>${inp}`;
+  if(m=='op')return `<p class="m">¿Qué significa?</p><p class="cz"><b>${w.w}</b></p><div class="opts">${OPTS.map((o,i)=>`<button data-a="vo" data-i="${i}">${o.t}</button>`).join('')}</div><p id="res"></p>`;
+  return `<p class="m">Completa la palabra que falta</p><p class="cz">${blank(w)}</p><p class="m">${w.es||''}</p><button data-a="sp">🔊</button>${inp}`;
+}
 function vocab(){
-  const now=Date.now(),due=S.words.filter(w=>w.due<=now);
+  const now=Date.now(),due=S.words.filter(w=>w.due<=now),pool=PRAC?S.words:due;let auto=false;
   let h=`<div class="pad"><h2>Vocabulario</h2><p class="m">${S.words.length} guardadas · ${due.length} para repasar</p>`;
   if(!S.words.length)h+='<p>Toca una palabra en el feed y pulsa «Guardar palabra» para empezar tu mazo.</p>';
-  else if(!due.length)h+='<p>Nada pendiente por hoy. Vuelve mañana o lee más en el feed.</p>';
-  else{cw=due[Math.random()*due.length|0];h+=`<p class="cz">${blank(cw)}</p><p class="m">${cw.es||''}</p><input type="text" id="ans" autocomplete="off" autocapitalize="off" placeholder="Palabra que falta"><div><button data-a="ck">Comprobar</button> <button data-a="sp">🔊</button></div><p id="res"></p>`}
-  if(S.words.length)h+='<h3>Mazo</h3><ul>'+S.words.map(w=>`<li>${w.w} — ${w.es||'sin traducción'} <span class="m">(nivel ${w.box}/5)</span></li>`).join('')+'</ul>';
+  else{
+    h+='<div class="chips">'+Object.keys(MODES).map(k=>`<button data-a="vm" data-k="${k}" class="${(S.vm||'mix')==k?'on':''}">${MODES[k]}</button>`).join('')+'</div>';
+    if(!pool.length)h+='<p>Nada pendiente por hoy.</p><button data-a="pr">Practicar de todos modos</button>';
+    else{
+      cw=pool[Math.random()*pool.length|0];vst=0;hint=0;
+      let m=S.vm||'mix';if(m=='mix')m=['cz','es','op','dc'][Math.random()*4|0];
+      const ot=S.words.filter(x=>x!==cw&&x.es&&x.es!=cw.es);
+      if((m=='es'||m=='op')&&!cw.es)m='cz';
+      if(m=='op'){if(!ot.length)m='es';else OPTS=shuf([{t:cw.es,ok:1},...shuf(ot).slice(0,3).map(x=>({t:x.es}))])}
+      VM=m;auto=m=='dc';h+=exo(cw,m);
+    }
+    h+='<h3>Mazo</h3><ul>'+S.words.map((w,i)=>`<li>${w.w} — ${w.es||'sin traducción'} <span class="m">(nivel ${w.box||0}/5)</span><button data-a="dw" data-i="${i}">✕</button></li>`).join('')+'</ul>';
+  }
   $('#v-vocab').innerHTML=h+'</div>';
+  if(auto)setTimeout(()=>speak(cw.w),200);
 }
 
 function prog(){
@@ -112,7 +151,7 @@ function bump(){
 
 document.addEventListener('click',e=>{
   const t=e.target,n=t.closest('nav button');
-  if(n){go(n.dataset.v);return}
+  if(n){PRAC=false;go(n.dataset.v);return}
   const w=t.closest('.w');
   if(w){
     const cd=w.closest('.card'),c=CARDS.find(x=>x.id==cd.dataset.id),si=w.closest('.s').dataset.i;
@@ -128,7 +167,7 @@ document.addEventListener('click',e=>{
     case 'ra':startA(cd);break;
     case 'sw':speak(cur.raw);break;
     case 'cs':$('#sheet').hidden=true;break;
-    case 'sv':S.words.push({c:cur.c,w:cur.raw,es:cur.es,s:cur.s,box:0,due:0});save();showSheet();break;
+    case 'sv':S.words.push({c:cur.c,w:cur.raw,es:cur.es,s:cur.s,l:cur.l,box:0,due:0});save();showSheet();break;
     case 'q':{
       const c=CARDS.find(x=>x.id==cd.dataset.id),q=c.q[b.dataset.i],g=b.parentNode;
       if(g.dataset.d)break;g.dataset.d=1;
@@ -149,13 +188,15 @@ document.addEventListener('click',e=>{
     case 'g+':S.goal=Math.min(10,S.goal+1);save();prog();gUpd();break;
     case 'g-':S.goal=Math.max(1,S.goal-1);save();prog();gUpd();break;
     case 'rs':S.done={};save();feed();break;
-    case 'ck':{
-      const ok=cl($('#ans').value)==cw.c;
-      cw.box=ok?Math.min(5,cw.box+1):0;cw.due=ok?Date.now()+I[cw.box]*DAY:0;save();
-      $('#res').innerHTML=(ok?'✓ Correcto':'✗ Era: <b>'+cw.w+'</b>')+' <button data-a="nx">Siguiente</button>';
-      if(ok)speak(cw.s);break}
-    case 'sp':speak(cw.s);break;
+    case 'ck':{if(vst||!$('#ans').value.trim())break;fin(okAns(cw,$('#ans').value));break}
+    case 'rv2':if(!vst)fin(false);break;
+    case 'hn':{const a=tgt(cw,VM);hint=Math.min(a.length,hint+1);$('#hint').textContent=a.slice(0,hint)+(hint<a.length?' '+'_ '.repeat(a.length-hint):'');break}
+    case 'vo':{if(vst)break;vst=1;const ok=!!OPTS[b.dataset.i].ok,k=b.parentNode.children;grade(cw,ok);k[b.dataset.i].classList.add(ok?'good':'bad');OPTS.forEach((o,j)=>{if(o.ok)k[j].classList.add('good')});$('#res').innerHTML='<button data-a="nx">Siguiente</button>';speak(cw.w);break}
+    case 'sp':speak(VM=='dc'?cw.w:cw.s);break;
     case 'nx':vocab();break;
+    case 'vm':S.vm=b.dataset.k;save();vocab();break;
+    case 'pr':PRAC=true;vocab();break;
+    case 'dw':S.words.splice(+b.dataset.i,1);save();vocab();break;
     case 'ex':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kurz-deutsch-progreso.json';a.click();break}
     case 'im':$('#imp').click();break;
   }
@@ -171,3 +212,5 @@ document.addEventListener('change',e=>{
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 feed();
+
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='ans'){const b=document.querySelector('[data-a=ck]');if(b)b.click()}});
