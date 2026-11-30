@@ -2,7 +2,7 @@ const K='kd1',LV={1:'A2.2',2:'B1',3:'B1+/B2'},I=[0,1,2,4,8,16],DAY=864e5;
 const CN=/^(weil|obwohl|dass|trotzdem|während|falls|wenn|als|ob|bevor|indem|solange|sobald)$/;
 const SUB=/^(weil|obwohl|dass|während|falls|wenn|als|ob|bevor|indem|solange|sobald)$/;
 const PR={mit:'Dativ',nach:'Dativ',von:'Dativ',bei:'Dativ',aus:'Dativ',seit:'Dativ',für:'Akk',durch:'Akk',ohne:'Akk',gegen:'Akk',um:'Akk'};
-let S={xp:0,streak:0,last:'',done:{},words:[],lv:{1:1,2:1,3:1},rate:1,goal:3,lf:0},cur=null,cw=null;
+let S={xp:0,streak:0,last:'',done:{},words:[],lv:{1:1,2:1,3:1},rate:1,goal:3,lf:0,vl:{},nl:{},sr:{}},cur=null,cw=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),cl=w=>w.toLowerCase().replace(/[^a-zäöüß]/g,'');
@@ -125,6 +125,7 @@ function prog(){
   const rd=CARDS.filter(c=>!c.g);
   $('#v-prog').innerHTML=`<div class="pad"><h2>Progreso</h2>
   <p>${S.xp} XP · racha ${S.streak} día${S.streak==1?'':'s'} · ${S.words.filter(w=>w.box>=4).length} palabras dominadas</p>
+  <p>Verbos aprendidos: ${Object.keys(S.vl).length}/${gl('v').length} · Sustantivos: ${Object.keys(S.nl).length}/${gl('n').length}</p>
   <h3>Niveles activos</h3>${[1,2,3].map(l=>`<label><input type="checkbox" data-l="${l}" ${S.lv[l]?'checked':''}> ${LV[l]} — ${rd.filter(c=>c.lv==l&&S.done[c.id]).length}/${rd.filter(c=>c.lv==l).length} leídas</label>`).join('')}
   <h3>Meta diaria</h3><div>hoy ${gn().n}/${S.goal} tarjetas · <button data-a="g-">−</button> <button data-a="g+">+</button></div>
   <h3>Mapa gramatical</h3><ul>${MAP.map(m=>`<li>${LV[m.lv]} · ${m.t} ${m.ids.every(i=>S.done[i])?'✓':''}</li>`).join('')}</ul>
@@ -136,12 +137,55 @@ function lib(){
   $('#v-lib').innerHTML=`<div class="pad"><h2>Leídas</h2><p class="m">${d.length} completada${d.length==1?'':'s'}</p>${d.length?d.map(c=>`<div class="row"><div><b>${c.title}</b><div class="m">${c.g?'Grammar Snack':LV[c.lv]}</div></div><button data-a="rd" data-id="${c.id}">Releer</button><button data-a="un" data-id="${c.id}">Al feed</button></div>`).join(''):'<p>Aquí aparecerán las tarjetas que marques como «Entendido al 100%».</p>'}</div>`;
 }
 
+const LD={v:'vl',n:'nl'},LK={v:'inf',n:'sg'};
+const gl=k=>k=='v'?(typeof VERBS!='undefined'?VERBS:[]):(typeof NOUNS!='undefined'?NOUNS:[]);
+function lcard(k,it,n,t,rv){const v=k=='v';
+  return `<section class="card" data-k="${k}" data-key="${it[LK[k]]}"><div class="bar"><span class="tag">${v?'Verbo':'Sustantivo'} · ${n}/${t} aprendidos</span><button data-a="rate">${S.rate}x</button><button data-a="la">🔊</button></div><h2 class="big">${v?it.inf:col(it.sg)}</h2><p class="es">${it.es}</p><p class="gr">${v?'Perfekt: <b>'+it.pf+'</b>':'Plural: <b>'+col(it.pl)+'</b>'}</p><div class="exs">${it.ex.map(e=>`<p data-a="sx" data-t="${e[0]}">${e[0]}<br><span class="m">${e[1]}</span></p>`).join('')}</div>${rv?'<button class="ok" data-a="lback" data-k="'+k+'">Volver a la lista</button>':'<button class="ok" data-a="lok">100% aprendido</button>'}</section>`}
+const LM={v:'new',n:'new'},LP={v:false,n:false};let LR=null,lst=0,lh=0,LT='';
+const sk=(k,it)=>k+':'+it[LK[k]],strip=s=>s.replace(/^(der|die|das)\s+/,'');
+const lkey=(k,i)=>S[LD[k]][i[LK[k]]];
+function lgrade(k,it,ok){const key=sk(k,it),r=S.sr[key]||{b:0,due:0};r.b=ok?Math.min(5,r.b+1):0;r.due=ok?Date.now()+I[r.b]*DAY:0;S.sr[key]=r;save()}
+function subbar(k){
+  const A=gl(k),L=S[LD[k]],n=Object.keys(L).length,now=Date.now(),d=A.filter(x=>L[x[LK[k]]]&&(S.sr[sk(k,x)]||{due:0}).due<=now).length;
+  $('#sub').hidden=false;
+  $('#sub').innerHTML=[['new','Aprender ('+(A.length-n)+')'],['rev','Repasar ('+d+')'],['all','Aprendidos ('+n+')']].map(m=>`<button data-a="lm" data-k="${k}" data-m="${m[0]}" class="${LM[k]==m[0]?'on':''}">${m[1]}</button>`).join('')}
+function allv(k,el){
+  const x=gl(k).filter(i=>lkey(k,i));
+  el.innerHTML='<div class="pad">'+(x.length?x.map(i=>{const r=S.sr[sk(k,i)]||{b:0};return `<div class="row"><div><b>${k=='v'?i.inf:col(i.sg)}</b><div class="m">${i.es} · nivel ${r.b}/5</div></div><button data-a="lsee" data-k="${k}" data-key="${i[LK[k]]}">Ver</button><button data-a="lun" data-k="${k}" data-key="${i[LK[k]]}">Quitar</button></div>`}).join(''):'<p>Aquí aparecerán los que marques como «100% aprendido». No desaparecen: los practicas en «Repasar».</p>')+'</div>';el.scrollTop=0}
+function rev(k,el){
+  const A=gl(k),lr=A.filter(i=>lkey(k,i)),now=Date.now(),due=lr.filter(i=>(S.sr[sk(k,i)]||{due:0}).due<=now),pool=LP[k]?lr:due;
+  if(!pool.length){el.innerHTML=`<div class="pad"><h2>Repaso</h2><p>${lr.length?'Nada pendiente por hoy. Tus aprendidos siguen guardados en «Aprendidos».':'Todavía no has marcado ninguno como aprendido.'}</p>${lr.length?`<button data-a="lpr" data-k="${k}">Practicar de todos modos</button>`:''}</div>`;return}
+  const it=LR=pool[Math.random()*pool.length|0];lst=0;lh=0;
+  LT=k=='n'?['art','es'][Math.random()*2|0]:['inf','pf'][Math.random()*2|0];
+  const inp=`<input type="text" id="lans" autocomplete="off" autocapitalize="off" placeholder="Tu respuesta"><div class="chips"><button data-a="lck" data-k="${k}">Comprobar</button><button data-a="lhn">Pista</button><button data-a="lrv" data-k="${k}">Revelar</button></div><p id="lhint" class="m"></p><p id="lres"></p>`;
+  let h='<div class="pad"><h2>Repaso</h2>';
+  if(LT=='art')h+=`<p class="m">¿Qué artículo lleva?</p><p class="big">${strip(it.sg)}</p><p class="es">${it.es}</p><div class="chips">${['der','die','das'].map(a=>`<button class="${a}" data-a="lart" data-g="${a}">${a}</button>`).join('')}</div><p id="lres"></p>`;
+  else if(LT=='es')h+=`<p class="m">Escríbelo en alemán</p><p class="big">${it.es}</p>${inp}`;
+  else if(LT=='inf')h+=`<p class="m">¿Cuál es el verbo en alemán?</p><p class="big">${it.es}</p>${inp}`;
+  else h+=`<p class="m">Escribe el Perfekt de</p><p class="big">${it.inf}</p><p class="es">${it.es}</p>${inp}`;
+  el.innerHTML=h+'</div>';el.scrollTop=0}
+const lpart=it=>it.pf.split(' ').slice(1).join(' ');
+const lforms=()=>LT=='es'?[cl(LR.sg),cl(strip(LR.sg))]:LT=='inf'?[cl(LR.inf)]:[cl(LR.pf),cl(lpart(LR))];
+function lfin(k,ok){
+  lst=1;if(ok){S.xp+=2;bump()}lgrade(k,LR,ok);const it=LR;
+  $('#lres').innerHTML=(ok?'✓ Correcto · ':'Era: ')+`<b>${k=='n'?col(it.sg)+', '+col(it.pl):it.inf+' · '+it.pf}</b><div class="exs">${it.ex.map(e=>`<p data-a="sx" data-t="${e[0]}">${e[0]}<br><span class="m">${e[1]}</span></p>`).join('')}</div><button data-a="lnx" data-k="${k}">Siguiente</button>`;
+  speak(k=='n'?it.sg:it.inf)}
+function list(k){
+  const el=$('#v-'+(k=='v'?'verbs':'nouns'));subbar(k);
+  if(LM[k]=='rev')return rev(k,el);
+  if(LM[k]=='all')return allv(k,el);
+  const A=gl(k),L=S[LD[k]],p=A.filter(x=>!L[x[LK[k]]]);
+  el.innerHTML=p.length?p.slice(0,15).map(x=>lcard(k,x,A.length-p.length,A.length)).join(''):`<section class="card"><h2>¡Nada nuevo por aprender!</h2><p class="m">Ya marcaste los ${A.length}. Sigue con «Repasar» para no olvidarlos.</p></section>`;
+  el.scrollTop=0}
+function advance(cd,reload){const nx=cd.nextElementSibling,v=cd.parentNode;
+  if(nx){nx.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const h=cd.offsetHeight;v.style.scrollSnapType='none';cd.remove();v.scrollTop-=h;requestAnimationFrame(()=>v.style.scrollSnapType='')},600)}else reload()}
+
 function go(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
   $('#sheet').hidden=true;
-  stopA();
-  ({feed,vocab,prog,lib})[v]();
+  $('#sub').hidden=true;stopA();
+  ({feed,vocab,prog,lib,verbs:()=>list('v'),nouns:()=>list('n')})[v]();
 }
 
 function bump(){
@@ -196,6 +240,20 @@ document.addEventListener('click',e=>{
     case 'nx':vocab();break;
     case 'vm':S.vm=b.dataset.k;save();vocab();break;
     case 'pr':PRAC=true;vocab();break;
+    case 'la':{const k=cd.dataset.k,it=gl(k).find(x=>x[LK[k]]==cd.dataset.key);speak([k=='v'?it.inf:it.sg,...it.ex.map(e=>e[0])].join('. '));break}
+    case 'sx':speak(b.dataset.t);break;
+    case 'lok':{const k=cd.dataset.k;S[LD[k]][cd.dataset.key]=1;S.sr[k+':'+cd.dataset.key]={b:1,due:Date.now()+DAY};S.xp+=5;bump();save();stopA();advance(cd,()=>list(k));subbar(k);break}
+    case 'lm':LM[b.dataset.k]=b.dataset.m;LP[b.dataset.k]=false;list(b.dataset.k);break;
+    case 'lpr':LP[b.dataset.k]=true;list(b.dataset.k);break;
+    case 'lsee':{const k=b.dataset.k,A=gl(k),it=A.find(x=>x[LK[k]]==b.dataset.key);$('#v-'+(k=='v'?'verbs':'nouns')).innerHTML=lcard(k,it,Object.keys(S[LD[k]]).length,A.length,1);break}
+    case 'lback':list(b.dataset.k);break;
+    case 'lun':{const k=b.dataset.k;delete S[LD[k]][b.dataset.key];delete S.sr[k+':'+b.dataset.key];save();list(k);break}
+    case 'lck':{const v=$('#lans').value;if(lst||!v.trim())break;lfin(b.dataset.k,[cl(v),norm(v)].some(x=>x&&lforms().includes(x)));break}
+    case 'lart':if(!lst)lfin('n',LR.sg.split(' ')[0]==b.dataset.g);break;
+    case 'lrv':if(!lst)lfin(b.dataset.k,false);break;
+    case 'lhn':{const a=LT=='es'?strip(LR.sg):LT=='inf'?LR.inf:lpart(LR);lh=Math.min(a.length,lh+1);$('#lhint').textContent=a.slice(0,lh)+(lh<a.length?' '+'_ '.repeat(a.length-lh):'');break}
+    case 'lnx':list(b.dataset.k);break;
+    case 'lrs':S[LD[b.dataset.k]]={};save();list(b.dataset.k);break;
     case 'dk':S.dk=!S.dk;save();$('#deck').hidden=!S.dk;b.textContent=S.dk?'Ocultar mazo':'Mostrar mazo';break;
     case 'dw':S.words.splice(+b.dataset.i,1);save();vocab();break;
     case 'ex':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kurz-deutsch-progreso.json';a.click();break}
@@ -214,4 +272,4 @@ document.addEventListener('change',e=>{
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 feed();
 
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='ans'){const b=document.querySelector('[data-a=ck]');if(b)b.click()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='ans'||e.target.id=='lans')){const b=document.querySelector(e.target.id=='ans'?'[data-a=ck]':'[data-a=lck]');if(b)b.click()}});
