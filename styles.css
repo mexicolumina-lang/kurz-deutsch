@@ -46,3 +46,11 @@ nav button.on{color:var(--ac)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:5px 11px;font-size:14px}.chips .on{background:var(--ac);color:#000;border-color:var(--ac)}
 .opts{display:flex;flex-direction:column;gap:8px}.opts button{text-align:left}
 li button{padding:0 8px;margin-left:8px;font-size:13px}
+#v-verbs,#v-nouns{scroll-snap-type:y mandatory;overflow-anchor:none}
+.big{font-size:38px}
+.exs{display:flex;flex-direction:column;gap:14px}
+.exs p{font:20px/1.5 Georgia,serif;cursor:pointer}.exs .m{font:15px system-ui}
+nav button{font-size:12px}
+#sub{position:fixed;top:6px;left:0;right:0;height:44px;display:flex;gap:6px;padding:4px 16px;z-index:6;background:#000;overflow-x:auto}#sub[hidden]{display:none}
+#sub button{padding:5px 11px;font-size:14px;white-space:nowrap}#sub .on{background:var(--ac);color:#000;border-color:var(--ac)}
+#v-verbs,#v-nouns{top:52px}
