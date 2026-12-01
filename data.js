@@ -44,7 +44,7 @@ d:{kind:"n|das Kind|die Kinder|niño",musste:"v|müssen|hat gemusst|tuve que (Pr
 d:{am:"prep|en el / el (an + dem)",montag:"n|der Montag|die Montage|lunes",eine:"art|una",neue:"adj|nueva",stadt:"n|die Stadt|die Städte|ciudad",gezogen:"v|umziehen|ist umgezogen|mudado (Partizip II)",hatte:"v|haben|hat gehabt|tenía (Präteritum)",möbel:"n|das Möbel|die Möbel|muebles",nur:"adv|solo, solamente",einen:"art|un",koffer:"n|der Koffer|die Koffer|maleta",kleine:"adj|pequeña",kaffeemaschine:"n|die Kaffeemaschine|die Kaffeemaschinen|cafetera",morgen:"n|der Morgen|die Morgen|mañana (parte del día)",kaffee:"n|der Kaffee|die Kaffees|café",gemacht:"v|machen|hat gemacht|hecho, preparado",aus:"prep|de, desde|+ Dativ",dem:"art|el / al (Dativ)",fenster:"n|das Fenster|die Fenster|ventana",straße:"n|die Straße|die Straßen|calle",war:"v|sein|ist gewesen|era, estaba (Präteritum)",noch:"adv|todavía, aún",ruhig:"adj|tranquila",sofort:"adv|de inmediato",gewusst:"v|wissen|hat gewusst|sabido (Partizip II)",hier:"adv|aquí",bleiben:"v|bleiben|ist geblieben|quedarme, permanecer",möchte:"v|möchten|—|quisiera, me gustaría"}},
 {id:'g3',g:1,lv:1,title:'Posición del verbo con weil y dass',rule:"En oraciones subordinadas con <b>weil</b> o <b>dass</b>, el verbo conjugado va al <b>final</b>.<br>Ich lerne Deutsch, <b>weil</b> es Spaß <b>macht</b>.<br>Ich weiß, <b>dass</b> du müde <b>bist</b>.",q:[
 {q:"Ich bleibe zu Hause, weil ich krank ___.",o:["bin","ist","sein"],a:0},
-{q:"Er sagt, dass er heute keine Zeit ___.",o:["hat","habe","haben"],a:0},
+{q:"Er sagt, dass er heute keine Zeit ___.",o:["hat","hast","haben"],a:0},
 {q:"Wir freuen uns, weil das Wetter schön ___.",o:["sind","wird","werden"],a:1}]},
 {id:'r10',lv:1,title:'¿Qué cocinamos hoy?',t:[
 "– Ich habe Hunger. Was essen wir heute Abend?",
@@ -77,13 +77,13 @@ d:{fliegst:"v|fliegen|ist geflogen|vuelas",wirklich:"adv|de verdad, realmente",n
 {id:'g9',g:1,lv:1,title:'Perfekt con «haben» o «sein»',rule:"La mayoría de los verbos forman el Perfekt con <b>haben</b>.<br>Usa <b>sein</b> con verbos de movimiento de A a B (<b>gehen, fahren, fliegen</b>) o cambio de estado (<b>aufwachen, einschlafen</b>).<br>Ich <b>bin</b> nach Berlin <b>gefahren</b>. · Ich <b>habe</b> einen Kaffee <b>getrunken</b>.",q:[
 {q:"Gestern ___ ich früh aufgewacht.",o:["habe","bin","sind"],a:1},
 {q:"Wir ___ den ganzen Abend Musik gehört.",o:["haben","sind","ist"],a:0},
-{q:"Sie ___ mit dem Zug nach München gefahren.",o:["hat","ist","haben"],a:1}]},
+{q:"Anna ___ mit dem Zug nach München gefahren.",o:["hat","ist","haben"],a:1}]},
 {id:'r27',lv:1,title:'El misterio de los calcetines perdidos',t:[
 "Jeden Sonntag wasche ich meine Wäsche in der Waschmaschine.",
 "Ich lege immer zwei gleiche Socken hinein, aber am Ende finde ich oft nur eine.",
 "Mein Mitbewohner lacht und sagt, dass die Maschine heimlich Socken frisst."],
 d:{jeden:"pron|cada (Akk. masc.)",sonntag:"n|der Sonntag|die Sonntage|domingo",wasche:"v|waschen|hat gewaschen|lavo",meine:"pron|mi (Akk. fem.)",wäsche:"n|die Wäsche|—|ropa (para lavar)",waschmaschine:"n|die Waschmaschine|die Waschmaschinen|lavadora",lege:"v|legen|hat gelegt|pongo, meto (hineinlegen = meter dentro)",immer:"adv|siempre",zwei:"num|dos",gleiche:"adj|iguales",socken:"n|die Socke|die Socken|calcetines",hinein:"adv|adentro (parte de «hineinlegen»)",am:"prep|al (an + dem)",ende:"n|das Ende|die Enden|final (am Ende = al final)",finde:"v|finden|hat gefunden|encuentro",oft:"adv|a menudo",nur:"adv|solo",eine:"pron|una (Akk. fem.)",mitbewohner:"n|der Mitbewohner|die Mitbewohner|compañero de piso",lacht:"v|lachen|hat gelacht|ríe",sagt:"v|sagen|hat gesagt|dice",maschine:"n|die Maschine|die Maschinen|máquina",heimlich:"adv|a escondidas, en secreto",frisst:"v|fressen|hat gefressen|come (animales/máquinas), se traga"}},
-{id:'g11',g:1,lv:1,title:'Verbos modales en presente',rule:"Los verbos modales cambian de vocal en singular y llevan el segundo verbo en <b>infinitivo al final</b>.<br>Ich <b>kann</b> gut schwimmen. · Du <b>musst</b> heute arbeiten.<br>Hier <b>darf</b> man nicht rauchen.",q:[
+{id:'g11',g:1,lv:1,title:'Verbos modales en presente',rule:"La mayoría de los verbos modales cambian de vocal en singular (sollen no) y llevan el segundo verbo en <b>infinitivo al final</b>.<br>Ich <b>kann</b> gut schwimmen. · Du <b>musst</b> heute arbeiten.<br>Hier <b>darf</b> man nicht rauchen.",q:[
 {q:"Im Museum ___ man keine Fotos machen.",o:["darf","dürfen","darfst"],a:0},
 {q:"Wir ___ morgen früh aufstehen.",o:["muss","müssen","müsst"],a:1},
 {q:"___ du mir bitte kurz helfen?",o:["Kannst","Kann","Könnt"],a:0}]},
@@ -154,7 +154,7 @@ d:{menschen:"n|der Mensch|die Menschen|personas, seres humanos",vergessen:"v|ver
 "– Nur das Licht vom Handy, aber mein Akku hat nur noch zwanzig Prozent.",
 "– Kein Problem, ich habe Kerzen im Schrank. Warte kurz, ich hole sie."],
 d:{sag:"v|sagen|hat gesagt|di (imperativo)",mal:"partícula|oye, a ver (suaviza el imperativo)",bei:"prep|en casa de, junto a|+ Dativ",dir:"pron|ti (Dativ)",gerade:"adv|justo ahora",strom:"n|der Strom|die Ströme|corriente eléctrica, luz",ausgefallen:"v|ausfallen|ist ausgefallen|cortado, ido (der Strom fällt aus = se va la luz)",ja:"partícula|sí",im:"prep|en el (in + dem)",ganzen:"adj|entero, todo",haus:"n|das Haus|die Häuser|casa, edificio",alles:"pron|todo",dunkel:"adj|oscuro",eine:"art|una",taschenlampe:"n|die Taschenlampe|die Taschenlampen|linterna",nur:"adv|solo",licht:"n|das Licht|die Lichter|luz",vom:"prep|del (von + dem)",handy:"n|das Handy|die Handys|móvil",akku:"n|der Akku|die Akkus|batería",hat:"v|haben|hat gehabt|tiene",noch:"adv|todavía (nur noch = ya solo)",zwanzig:"num|veinte",prozent:"n|das Prozent|die Prozent|por ciento",problem:"n|das Problem|die Probleme|problema",kerzen:"n|die Kerze|die Kerzen|velas",schrank:"n|der Schrank|die Schränke|armario",warte:"v|warten|hat gewartet|espera (imperativo)",kurz:"adv|un momento",hole:"v|holen|hat geholt|traigo, voy a buscar"}},
-{id:'g2',g:1,lv:2,title:'Verbos con preposición fija',rule:"Cada verbo exige su preposición y su caso.<br>warten <b>auf</b> + Akk · denken <b>an</b> + Akk<br>sich freuen <b>auf</b> (futuro) / <b>über</b> (presente) + Akk<br>Angst haben <b>vor</b> + Dativ",q:[
+{id:'g2',g:1,lv:2,title:'Verbos con preposición fija',rule:"Algunos verbos rigen una preposición y un caso determinados.<br>warten <b>auf</b> + Akk · denken <b>an</b> + Akk<br>sich freuen <b>auf</b> (futuro) / <b>über</b> (motivo de alegría, presente o pasado) + Akk<br>Angst haben <b>vor</b> + Dativ",q:[
 {q:"Ich warte ___ den Bus.",o:["auf","für","an"],a:0},
 {q:"Ich denke oft ___ dich.",o:["über","an","auf"],a:1},
 {q:"Sie hat Angst ___ Hunden.",o:["für","vor","auf"],a:1}]},
@@ -163,13 +163,13 @@ d:{sag:"v|sagen|hat gesagt|di (imperativo)",mal:"partícula|oye, a ver (suaviza 
 {q:"An deiner Stelle ___ ich das Angebot annehmen.",o:["würde","werde","wurde"],a:0},
 {q:"Wenn es nicht so kalt ___, gingen wir spazieren.",o:["ist","war","wäre"],a:2}]},
 {id:'g7',g:1,lv:2,title:'Obwohl vs. Trotzdem',rule:"<b>obwohl</b> introduce una subordinada y envía el verbo al <b>final</b>.<br><b>trotzdem</b> es un adverbio conector y el verbo va en <b>2.ª posición</b>.<br><b>Obwohl</b> es regnet, gehen wir raus. · Es regnet, <b>trotzdem</b> gehen wir raus.",q:[
-{q:"___ ich müde bin, arbeite ich noch eine Stunde.",o:["Obwohl","Trotzdem","Weil"],a:0},
+{q:"___ ich müde bin, arbeite ich noch eine Stunde.",o:["Obwohl","Trotzdem","Deshalb"],a:0},
 {q:"Es ist spät, ___ müssen wir noch einkaufen.",o:["obwohl","trotzdem","dass"],a:1},
-{q:"___ sie wenig Zeit hat, hilft sie immer gern.",o:["Trotzdem","Obwohl","Wenn"],a:1}]},
-{id:'g10',g:1,lv:2,title:'Akkusativ o Dativ con preposiciones de lugar',rule:"Las preposiciones como <b>in, auf, an, unter, vor</b> piden <b>Akkusativ</b> si hay movimiento hacia un destino (<i>Wohin?</i>) y <b>Dativ</b> si indican ubicación estática (<i>Wo?</i>).<br>Ich gehe <b>ins</b> Kino (<i>Wohin?</i> → Akk). · Ich bin <b>im</b> Kino (<i>Wo?</i> → Dat).",q:[
+{q:"___ sie wenig Zeit hat, hilft sie immer gern.",o:["Trotzdem","Obwohl","Deshalb"],a:1}]},
+{id:'g10',g:1,lv:2,title:'Akkusativ o Dativ con preposiciones de lugar',rule:"Las preposiciones como <b>in, auf, an, unter, vor</b> piden <b>Akkusativ</b> si se expresa un cambio de ubicación hacia un destino (<i>Wohin?</i>) y <b>Dativ</b> si indican dónde ocurre algo, incluso si hay movimiento dentro de ese lugar (<i>Wo?</i>).<br>Ich gehe <b>ins</b> Kino (<i>Wohin?</i> → Akk). · Ich bin <b>im</b> Kino (<i>Wo?</i> → Dat).",q:[
 {q:"Wo bist du? — Ich sitze schon ___ Tisch.",o:["am","an den","auf den"],a:0},
 {q:"Wohin legst du den Schlüssel? — Ich lege ihn ___ Tisch.",o:["auf dem","auf den","am"],a:1},
-{q:"Sie hängt das Bild ___ Wand.",o:["an der","an die","in der"],a:1}]},
+{q:"Wohin hängt sie das Bild? — Sie hängt es ___ Wand.",o:["an der","an die","in der"],a:1}]},
 {id:'g12',g:1,lv:2,title:'Pronombres relativos (der, die, das, den, dem)',rule:"El pronombre relativo toma el <b>género y número</b> del sustantivo al que se refiere, pero su <b>caso</b> depende de su función en la oración subordinada (con verbo al final).<br>Das ist der Film, <b>den</b> ich gestern gesehen habe. (masc. Akk)<br>Die Frau, <b>der</b> ich helfe, wohnt hier. (fem. Dat)",q:[
 {q:"Kennst du den Mann, ___ dort drüben steht?",o:["der","den","dem"],a:0},
 {q:"Das ist das Buch, ___ ich dir empfohlen habe.",o:["der","die","das"],a:2},

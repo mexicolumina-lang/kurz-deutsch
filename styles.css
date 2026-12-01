@@ -54,3 +54,19 @@ nav button{font-size:12px}
 #sub{position:fixed;top:6px;left:0;right:0;height:44px;display:flex;gap:6px;padding:4px 16px;z-index:6;background:#000;overflow-x:auto}#sub[hidden]{display:none}
 #sub button{padding:5px 11px;font-size:14px;white-space:nowrap}#sub .on{background:var(--ac);color:#000;border-color:var(--ac)}
 #v-verbs,#v-nouns{top:52px}
+
+/* Conjugación: conserva la tarjeta desplazable y la paleta original. */
+#v-verbs .card>*{flex-shrink:0}
+.conj{width:100%;max-width:34em;margin:4px 0}
+.conj table{width:100%;border-collapse:collapse;font-size:15px;background:#111;border-radius:10px;overflow:hidden}
+.conj caption{text-align:left;color:var(--ac);font-weight:600;padding:0 0 8px}
+.conj th,.conj td{text-align:left;padding:5px 12px;border-bottom:1px solid var(--ln)}
+.conj thead th{color:var(--mut);font-size:13px;font-weight:500}
+.conj tbody th{font-weight:400;color:var(--mut);width:42%}
+.conj tbody tr:last-child>*{border-bottom:0}
+.conj-audio{border:0;background:none;padding:4px 0;text-align:left;width:100%;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.conj-audio span{font-size:13px;font-weight:400}
+/* Tablas y práctica: mismo estilo oscuro, desplazamiento natural dentro de cada tarjeta. */
+#v-verbs .card,#v-nouns .card,#v-search .card{min-height:100%;height:auto;overflow:visible;scroll-snap-align:start}
+#v-verbs,#v-nouns{scroll-snap-type:y proximity}
+.conj{max-width:36em;min-width:0;flex-shrink:0}.conj table{width:100%;border-collapse:collapse;table-layout:auto}.conj th,.conj td{padding:5px 6px;overflow-wrap:anywhere;vertical-align:middle}.conj th[scope=row]{font-weight:400}.conj .m{margin-top:7px}.conj .conj-audio{font-size:15px;text-align:left;white-space:normal;overflow-wrap:anywhere}.tense-tabs{margin-bottom:8px}.tense-tabs button{font-size:12px;padding:5px 8px}.tense-example{margin-top:8px}.tense-example button{font-size:15px;text-align:left;padding:5px 8px}.exs{flex-shrink:0}.exs h3{font-weight:500}.card .ok{flex-shrink:0}.stack{display:flex;flex-direction:column;gap:12px}.word-tray{min-height:76px;border:1px solid var(--ln);border-radius:10px;padding:12px;align-items:flex-start;align-content:flex-start}.word-bank button:disabled{opacity:.3}.feedback{border-radius:8px;padding:10px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{display:flex;flex-direction:column;gap:3px}.stats b{font-size:22px;color:var(--ac)}.stats span{font-size:12px;color:var(--mut)}.week{display:flex;align-items:end;gap:12px;height:95px}.week>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;font-size:12px;color:var(--mut);gap:3px}.week i{width:100%;max-width:26px;background:var(--ac);border-radius:4px 4px 0 0}select{font:inherit;background:#111;color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:9px}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}nav button{min-width:0;font-size:11px}@media(max-width:350px){nav button{font-size:10px;padding:0 2px}.card{padding:14px}.conj th,.conj td{padding:4px 2px}.conj .conj-audio{font-size:13px}}#v-search .row>div,#v-practice .row>div{min-width:0;overflow-wrap:anywhere}#v-practice .row button,#v-search .row button{flex-shrink:0;padding:7px 10px}.conj td button{max-width:100%}

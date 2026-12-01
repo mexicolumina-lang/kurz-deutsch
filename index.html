@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="kd-version" content="8">
+<meta name="kd-version" content="9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kurz&amp;Deutsch">
 <link rel="manifest" href="manifest.json">
@@ -24,6 +24,8 @@
 <main id="v-lib" class="view"></main>
 <main id="v-verbs" class="view"></main>
 <main id="v-nouns" class="view"></main>
+<main id="v-practice" class="view"></main>
+<main id="v-search" class="view"></main>
 <div id="sheet" hidden></div>
 
 <nav>
@@ -32,6 +34,7 @@
   <button data-v="verbs">Verbos</button>
   <button data-v="nouns">Nombres</button>
   <button data-v="lib">Leídas</button>
+  <button data-v="practice">Práctica</button>
   <button data-v="prog">Progreso</button>
 </nav>
 
@@ -60,6 +63,7 @@ addEventListener('error', function (e) {
 </script>
 <script src="data.js"></script>
 <script src="listas.js"></script>
+<script src="grammatik.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

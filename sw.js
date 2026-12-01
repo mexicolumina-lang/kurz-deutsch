@@ -1,5 +1,7 @@
-const C='kd-v5',F=['./','index.html','styles.css','app.js','data.js','listas.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>0)))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
+// Caché versionada. Solo se activa una instalación con todos los archivos esenciales.
+const C='kd-v7',CORE=['./','index.html','styles.css','app.js','data.js','listas.js','grammatik.js','manifest.json'];
+const ICONS=['icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','apple-touch-icon.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await Promise.all(CORE.map(async u=>{const r=await fetch(u,{cache:'reload'});if(!r.ok)throw Error('No se pudo actualizar '+u);await c.put(u,r)}));await Promise.all(ICONS.map(async u=>{try{const r=await fetch(u,{cache:'reload'});if(r.ok)await c.put(u,r)}catch{}}));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('kd-v')&&k!==C).map(k=>caches.delete(k)));await clients.claim()})()));
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
+ e.respondWith((async()=>{const c=await caches.open(C);const cached=await c.match(req,{ignoreSearch:true});if(cached)return cached;try{const r=await fetch(req);if(r.ok)await c.put(req,r.clone());return r}catch(err){if(req.mode==='navigate'){const page=await c.match('index.html');if(page)return page}return new Response('Sin conexión',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})())});
